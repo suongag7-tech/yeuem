@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Thỏ 2 - Bó hoa Lãng mạn</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script&display=swap" rel="stylesheet">
+
+<style>
+  body{
+    margin:0;
+    height:100vh;
+    background: linear-gradient(to bottom, #ffe6f0, #ffd9e8);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    overflow:hidden;
+    font-family:'Dancing Script', cursive;
+    position:relative;
+
+    /* Gradient động */
+    animation: bgShift 20s ease-in-out infinite;
+
+    /* Ngừng double-tap zoom trên mobile */
+    touch-action: none;
+  }
+
+  @keyframes bgShift{
+    0%{background: linear-gradient(to bottom, #ffe6f0, #ffd9e8);}
+    50%{background: linear-gradient(to bottom, #ffd9e8, #ffe6f0);}
+    100%{background: linear-gradient(to bottom, #ffe6f0, #ffd9e8);}
+  }
+
+  img{
+    width: clamp(120px, 35vw, 200px);
+    height:auto;
+    animation: float 2.2s infinite alternate;
+    filter: drop-shadow(0 0 25px #ffb6c1);
+    z-index:2;
+    pointer-events:none;
+  }
+
+  @keyframes float{
+    0%{transform:translateY(0);}
+    100%{transform:translateY(-22px);}
+  }
+
+  .message{
+    margin-top:20px;
+    font-size:clamp(1.2rem, 6vw, 2.4rem);
+    color:#ff4d99;
+    text-align:center;
+    width:85%;
+    line-height:1.2;
+    text-shadow:0 0 10px #ffb6c1,0 0 25px #ff69b4;
+    animation: glow 2.5s infinite alternate;
+    z-index:2;
+  }
+
+  @keyframes glow{
+    0%{text-shadow:0 0 10px #ffb6c1,0 0 25px #ff69b4;}
+    50%{text-shadow:0 0 15px #ffb6c1,0 0 35px #ff69b4;}
+    100%{text-shadow:0 0 10px #ffb6c1,0 0 25px #ff69b4;}
+  }
+
+  .petals, .heart{
+    position:absolute;
+    pointer-events:none;
+    will-change: transform, left, top;
+    background-size: cover;
+    background-repeat: no-repeat;
+    z-index:1;
+  }
+
+  /* Heart CSS */
+  .heart{
+    width: 12px;
+    height: 12px;
+    background-color: rgba(255,0,128,0.85);
+    transform: rotate(45deg);
+    border-radius:2px;
+  }
+  .heart:before,
+  .heart:after{
+    content:'';
+    position:absolute;
+    width:12px; height:12px;
+    background-color: rgba(255,0,128,0.85);
+    border-radius:50%;
+  }
+  .heart:before{ top:-6px; left:0; }
+  .heart:after{ top:0; left:-6px; }
+</style>
+</head>
+
+<body>
+
+<img src="flower.png" alt="Bó hoa">
+<div class="message">Mong cái này có thể làm dịu tâm trạng hong vui của ChouChou ❤️</div>
+
+<script>
+/* ---- Safe width & height ---- */
+function W(){return window.innerWidth;}
+function H(){return window.innerHeight;}
+
+/* ---- Petals ---- */
+const petals = [];
+const numPetals = 55;
+const petalImages = ['hinh/petal1.png','hinh/petal2.png','hinh/petal3.png'];
+
+for(let i=0;i<numPetals;i++){
+  const p = document.createElement('div');
+  p.classList.add('petals');
+  p.style.backgroundImage = `url(${petalImages[Math.floor(Math.random()*petalImages.length)]})`;
+
+  const size = Math.random()*15 + 10;
+  p.style.width = p.style.height = size+'px';
+
+  p.x = Math.random()*W();
+  p.y = Math.random()*H();
+  p.speedX = (Math.random()-0.5)*1.3;
+  p.speedY = Math.random()*1.3 + 0.4;
+  p.angle = Math.random()*360;
+  p.spin = (Math.random()-0.5)*1.2;
+  p.scale = 1;
+
+  document.body.appendChild(p);
+  petals.push(p);
+}
+
+/* ---- Hearts ---- */
+const hearts = [];
+const numHearts = 25;
+
+for(let i=0;i<numHearts;i++){
+  const h = document.createElement('div');
+  h.classList.add('heart');
+
+  h.x = Math.random()*W();
+  h.y = Math.random()*H();
+  h.speedX = (Math.random()-0.5)*0.45;
+  h.speedY = Math.random()*0.9 + 0.3;
+  h.angle = Math.random()*360;
+  h.spin = (Math.random()-0.5)*1.5;
+  h.scale = 1;
+
+  document.body.appendChild(h);
+  hearts.push(h);
+}
+
+/* ---- Pointer tracking (mouse + touch) ---- */
+let mouseX = W()/2;
+let mouseY = H()/2;
+
+document.addEventListener('mousemove', e=>{
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+});
+
+document.addEventListener('touchmove', e=>{
+  const t = e.touches[0];
+  mouseX = t.clientX;
+  mouseY = t.clientY;
+});
+
+/* ---- Animation loop ---- */
+function animate(){
+  petals.forEach(p=>{
+    p.x += p.speedX + (mouseX - p.x)*0.002;
+    p.y += p.speedY;
+    p.angle += p.spin;
+
+    if(p.y > H()) p.y = -20;
+    if(p.x > W()) p.x = 0;
+    if(p.x < 0) p.x = W();
+
+    p.style.left = p.x+'px';
+    p.style.top = p.y+'px';
+    p.style.transform = `rotate(${p.angle}deg) scale(${p.scale})`;
+  });
+
+  hearts.forEach(h=>{
+    h.x += h.speedX + (mouseX - h.x)*0.001;
+    h.y += h.speedY;
+    h.angle += h.spin;
+
+    if(h.y > H()) h.y = -20;
+    if(h.x > W()) h.x = 0;
+    if(h.x < 0) h.x = W();
+
+    h.style.left = h.x+'px';
+    h.style.top = h.y+'px';
+    h.style.transform = `rotate(${h.angle}deg) scale(${h.scale})`;
+  });
+
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* ---- Resize ---- */
+window.addEventListener('resize', ()=>{
+  // cập nhật cho khung mới
+});
+</script>
+
+</body>
+</html>

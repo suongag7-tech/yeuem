@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>YeuChouChou</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin:0;
+    padding:0;
+    background:#1a2a47;
+    overflow:hidden;
+    font-family:'Courier New', monospace;
+    touch-action: none;
+  }
+  canvas {
+    display:block;
+  }
+
+  #loveText {
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%, -50%);
+    font-size:clamp(1rem, 4vw, 1.6rem);
+    font-family:'Pacifico', cursive;
+    color:#ff9fc1;
+    text-shadow:0 0 20px #ff9fc1,0 0 40px #ff69b4,0 0 60px #ff1493;
+    opacity:0;
+    animation: fadeIn 3s forwards 1s, floatText 4s ease-in-out infinite;
+    text-align: center;
+    width: 80%;
+    line-height: 1.4;
+  }
+
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+
+  @keyframes floatText {
+    0% { transform: translate(-50%, -52%); }
+    50% { transform: translate(-50%, -48%); }
+    100% { transform: translate(-50%, -52%); }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="loveText">
+  Em không nỡ thấy chị buồn đâu…  
+  nhưng cũng không biết làm gì để dỗ chị vui vẻ hơn 💖
+</div>
+
+<script>
+// ------------------ SETUP CANVAS ------------------
+const canvas = document.getElementById('matrix');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth * window.devicePixelRatio;
+    canvas.height = window.innerHeight * window.devicePixelRatio;
+    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+}
+resizeCanvas();
+
+window.addEventListener('resize', resizeCanvas);
+
+// ------------------ MATRIX EFFECT ------------------
+const letters = 'yeuchouchou'.split('');
+let fontSize = Math.max(16, window.innerWidth / 25);  // auto scale text
+let columns = Math.floor(window.innerWidth / fontSize);
+const drops = [];
+
+for (let i=0; i<columns; i++) {
+    drops[i] = Math.random() * window.innerHeight;
+}
+
+// ------------------ SPARKLES ------------------
+const sparkles = [];
+for(let i=0; i<60; i++){
+    sparkles.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        size: Math.random() * 2 + 1,
+        speed: Math.random() * 0.4 + 0.1
+    });
+}
+
+// ------------------ DRAW FUNCTION ------------------
+function draw() {
+    ctx.fillStyle = 'rgba(26,42,71,0.15)';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle = '#ffb6c1';
+    ctx.font = fontSize + "px monospace";
+
+    for (let i=0; i<drops.length; i++){
+        const text = letters[Math.floor(Math.random()*letters.length)];
+        ctx.fillText(text, i * fontSize, drops[i]);
+
+        drops[i] += fontSize;
+        if (drops[i] > window.innerHeight) {
+            drops[i] = -Math.random() * 200;
+        }
+    }
+
+    // sparkles
+    sparkles.forEach(s => {
+        ctx.fillStyle = 'rgba(255,182,193,0.8)';
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+
+        s.y -= s.speed;
+        if (s.y < 0) s.y = window.innerHeight;
+    });
+
+    requestAnimationFrame(draw);
+}
+
+draw();
+</script>
+
+</body>
+</html>
